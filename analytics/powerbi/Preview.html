@@ -1,0 +1,673 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>VerifiKYC | Dashboard preview</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f2f6fa;
+        color: #153247;
+        font:
+          15px/1.45 "Segoe UI",
+          Arial,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      nav,
+      header,
+      .line,
+      .legend,
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+      nav {
+        background: #102d40;
+        color: white;
+        padding: 12px 4%;
+        gap: 36px;
+      }
+      .brand {
+        font-size: 21px;
+        font-weight: 700;
+        gap: 9px;
+        letter-spacing: -0.8px;
+      }
+      .brand svg {
+        width: 30px;
+      }
+      button,
+      select {
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+        border: none;
+        border-radius: 7px;
+        padding: 10px 14px;
+      }
+      button {
+        background: transparent;
+        color: #c7dae4;
+      }
+      button[aria-selected="true"] {
+        background: #204f55;
+        color: #8cf0d3;
+      }
+      nav small {
+        margin-left: auto;
+        color: #c3d9e4;
+      }
+      main {
+        width: 92%;
+        max-width: 1380px;
+        margin: auto;
+        padding: 26px 0;
+      }
+      header,
+      .line {
+        justify-content: space-between;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: 30px;
+        letter-spacing: -0.8px;
+      }
+      p,
+      small,
+      label,
+      footer,
+      th {
+        color: #526c80;
+      }
+      select {
+        margin-left: 12px;
+        border: 1px solid #ccdae2;
+        color: inherit;
+        background: white;
+      }
+      section,
+      .charts {
+        display: grid;
+        gap: 16px;
+        margin-top: 18px;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      article {
+        background: #fff;
+        border: 1px solid #dce5ed;
+        border-radius: 14px;
+        padding: 18px 22px;
+        min-width: 0;
+      }
+      article strong {
+        font-size: 32px;
+        color: #06796b;
+        line-height: 1.4;
+      }
+      h2 {
+        font-size: 16px;
+        letter-spacing: -0.2px;
+      }
+      section h2 {
+        font-size: 14px;
+        color: #486478;
+        font-weight: 600;
+      }
+      .history {
+        grid-template-columns: 1fr 2fr;
+      }
+      article svg {
+        display: block;
+        width: 100%;
+        height: 210px;
+        margin: 7px auto 0;
+        overflow: visible;
+      }
+      .legend {
+        gap: 15px;
+        justify-content: center;
+        font-size: 13px;
+        flex-wrap: wrap;
+      }
+      .legend i {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        margin-right: 5px;
+      }
+      .table {
+        margin-top: 18px;
+        overflow: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: right;
+        white-space: nowrap;
+        font-size: 14px;
+        margin-top: 12px;
+      }
+      th,
+      td {
+        border-top: 1px solid #e3ebf0;
+        padding: 10px 8px;
+      }
+      th {
+        background: #f6f9fb;
+        font-size: 13px;
+      }
+      td:first-child,
+      th:first-child {
+        text-align: left;
+        font-weight: 600;
+      }
+      footer {
+        margin: 16px 0;
+        font-size: 13px;
+      }
+      svg text {
+        font:
+          13px "Segoe UI",
+          sans-serif;
+        fill: #365267;
+      }
+      .ring {
+        height: 217px;
+        display: grid;
+        place-items: center;
+      }
+      .circle,
+      .center {
+        display: grid;
+        place-content: center;
+        text-align: center;
+        border-radius: 50%;
+        width: 174px;
+        height: 174px;
+      }
+      .center {
+        width: 129px;
+        height: 129px;
+        background: white;
+      }
+      .center b {
+        font-size: 26px;
+      }
+      @media (max-width: 1070px) {
+        .charts,
+        section {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        nav {
+          gap: 10px;
+          flex-wrap: wrap;
+        }
+      }
+      @media (max-width: 690px) {
+        nav {
+          font-size: 12px;
+        }
+        .brand {
+          width: 100%;
+        }
+        nav small {
+          margin: 0;
+        }
+        header {
+          align-items: start;
+          flex-direction: column;
+        }
+        .charts {
+          grid-template-columns: 1fr;
+        }
+        h1 {
+          font-size: 24px;
+        }
+        article {
+          padding: 14px;
+        }
+        section strong {
+          font-size: 25px;
+        }
+        button {
+          padding: 8px;
+        }
+        main {
+          padding-top: 14px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <div class="brand">
+        <svg
+          viewBox="0 0 32 32"
+          fill="none"
+          stroke="#77e9cb"
+          stroke-width="2.5"
+        >
+          <path d="M16 2 28 7V16Q27 25 16 30Q5 25 4 16V7Z" />
+          <path d="m10 15 4 4 8-9" /></svg
+        >VerifiKYC
+      </div>
+      <div role="tablist">
+        <button role="tab" id="overview">Verification Overview</button
+        ><button role="tab" id="performance">Model Performance</button>
+      </div>
+      <small>Interactive preview · Data snapshot</small>
+    </nav>
+    <main>
+      <header>
+        <div>
+          <h1></h1>
+          <p></p>
+        </div>
+        <label
+          >Model<select>
+            <option value="">All models</option>
+            <option value="fp32">ONNX FP32</option>
+            <option value="int8">Mixed INT8</option>
+            <option value="pytorch">PyTorch</option>
+          </select></label
+        >
+      </header>
+      <section></section>
+      <div class="charts"></div>
+      <article class="table"></article>
+      <footer></footer>
+    </main>
+    <script>
+      const data = {
+        history: [
+          ["fp32", "REJECTED", -1, 2, 2, 2],
+          ["fp32", "REJECTED", 0, 4, 4, 4],
+          ["fp32", "REJECTED", 1, 3, 3, 3],
+          ["fp32", "REJECTED", 2, 1, 1, 1],
+          ["fp32", "REJECTED", 3, 1, 1, 1],
+          ["fp32", "REJECTED", 4, 1, 1, 1],
+          ["fp32", "VERIFIED", 8, 4, 2, 2],
+          ["fp32", "VERIFIED", 9, 2, 2, 2],
+          ["int8", "REJECTED", -1, 1, 1, 1],
+          ["int8", "REJECTED", 0, 4, 4, 4],
+          ["int8", "REJECTED", 1, 3, 3, 3],
+          ["int8", "REJECTED", 2, 2, 2, 2],
+          ["int8", "REJECTED", 3, 2, 2, 2],
+          ["int8", "VERIFIED", 8, 2, 2, 2],
+          ["int8", "VERIFIED", 9, 2, 2, 2],
+          ["pytorch", "REJECTED", -1, 2, 2, 2],
+          ["pytorch", "REJECTED", 0, 4, 4, 4],
+          ["pytorch", "REJECTED", 1, 3, 3, 3],
+          ["pytorch", "REJECTED", 2, 1, 1, 1],
+          ["pytorch", "REJECTED", 3, 1, 1, 1],
+          ["pytorch", "REJECTED", 4, 1, 1, 1],
+          ["pytorch", "VERIFIED", 8, 2, 2, 2],
+          ["pytorch", "VERIFIED", 9, 2, 2, 2],
+        ],
+        evaluation: [
+          {
+            model: "fp32",
+            size_mb: "93.958722",
+            mean_ms: "18.099334799999998",
+            median_ms: "17.35975",
+            p95_ms: "23.227695",
+            pairs: "1000",
+            threshold: "0.4060074985027313",
+            accuracy: "0.898",
+            far: "0.044",
+            frr: "0.16",
+            roc_auc: "0.957164",
+            eer: "0.1",
+            false_accepts: "22",
+            false_rejects: "80",
+            fixed_threshold: "0.4060074985027313",
+            fixed_accuracy: "0.898",
+            fixed_far: "0.044",
+            fixed_frr: "0.16",
+            fixed_false_accepts: "22",
+            fixed_false_rejects: "80",
+            experiment_id: "9ec4129b-6c1f-4459-86fc-f095fe5ec028",
+            test_genuine: "500",
+            test_impostor: "500",
+            rejected_views: "21",
+          },
+          {
+            model: "int8",
+            size_mb: "24.428851",
+            mean_ms: "32.462434699999996",
+            median_ms: "31.54775",
+            p95_ms: "38.57241",
+            pairs: "1000",
+            threshold: "0.3834160268306732",
+            accuracy: "0.898",
+            far: "0.062",
+            frr: "0.142",
+            roc_auc: "0.9531080000000001",
+            eer: "0.10799999999999998",
+            false_accepts: "31",
+            false_rejects: "71",
+            fixed_threshold: "0.4060074985027313",
+            fixed_accuracy: "0.892",
+            fixed_far: "0.044",
+            fixed_frr: "0.172",
+            fixed_false_accepts: "22",
+            fixed_false_rejects: "86",
+            experiment_id: "9ec4129b-6c1f-4459-86fc-f095fe5ec028",
+            test_genuine: "500",
+            test_impostor: "500",
+            rejected_views: "21",
+          },
+        ],
+      };
+      const $ = (s) => document.querySelector(s),
+        green = "#087e75",
+        purple = "#6356bc",
+        colors = [green, purple],
+        pretty = { fp32: "FP32", int8: "Mixed INT8", pytorch: "PyTorch" },
+        pct = (v) => (v * 100).toFixed(1) + "%",
+        num = (v) => (+v).toFixed(2);
+      function legend(labels) {
+        return (
+          '<div class="legend">' +
+          labels
+            .map(
+              (s, i) =>
+                '<span><i style="background:' +
+                colors[i] +
+                '"></i>' +
+                s +
+                "</span>",
+            )
+            .join("") +
+          "</div>"
+        );
+      }
+      function box(title, body) {
+        return "<article><h2>" + title + "</h2>" + body + "</article>";
+      }
+      function cards(items) {
+        $("section").innerHTML = items
+          .map(([name, v]) => box(name, "<strong>" + v + "</strong>"))
+          .join("");
+      }
+      function table(title, head, rows) {
+        $(".table").innerHTML =
+          "<h2>" +
+          title +
+          "</h2><table><thead><tr>" +
+          head.map((s) => "<th>" + s + "</th>").join("") +
+          "</tr></thead><tbody>" +
+          rows
+            .map(
+              (r) =>
+                "<tr>" + r.map((v) => "<td>" + v + "</td>").join("") + "</tr>",
+            )
+            .join("") +
+          "</tbody></table>";
+      }
+      const txt = (x, y, v, a = "middle") =>
+        '<text x="' +
+        x +
+        '" y="' +
+        y +
+        '" text-anchor="' +
+        a +
+        '">' +
+        v +
+        "</text>";
+      function bars(labels, values, max, fmt, keys = [], w = 280) {
+        let body = "",
+          step = (w - 38) / labels.length,
+          unit = Math.min(54, (step * 0.72) / values[0].length);
+        for (let i = 0; i <= 4; i++) {
+          let y = 178 - i * 38;
+          body +=
+            '<path d="M35 ' +
+            y +
+            "H" +
+            w +
+            '" stroke="#e2eaf1"/>' +
+            txt(30, y + 4, Math.round((max * i) / 4), "end");
+        }
+        labels.forEach((label, i) => {
+          let x = 35 + step * (i + 0.5);
+          body += txt(x, 199, label);
+          values[i].forEach((n, j) => {
+            if (!n) return;
+            let mid = x + unit * (j - (values[i].length - 1) / 2),
+              h = (152 * n) / max;
+            body +=
+              '<rect rx="3" x="' +
+              (mid - unit * 0.46) +
+              '" y="' +
+              (178 - h) +
+              '" width="' +
+              unit * 0.92 +
+              '" height="' +
+              h +
+              '" fill="' +
+              colors[keys.length ? j : i % 2] +
+              '"><title>' +
+              label +
+              " " +
+              (keys[j] || "") +
+              " " +
+              fmt(n) +
+              "</title></rect>" +
+              txt(mid, 171 - h, fmt(n));
+          });
+        });
+        return (
+          '<svg viewBox="0 0 ' + w + ' 210">' + body + "</svg>" + legend(keys)
+        );
+      }
+      function stats(rows) {
+        let a = 0,
+          b = 0,
+          c = 0,
+          d = 0;
+        for (let [, decision, , total, labeled, correct] of rows) {
+          a += total;
+          if (decision === "VERIFIED") b += total;
+          c += labeled;
+          d += correct;
+        }
+        return [a, b, pct(b / a), c, c ? pct(d / c) : "—"];
+      }
+      function historyPage() {
+        const rows = data.history.filter(
+            (r) => !$("select").value || r[0] === $("select").value,
+          ),
+          [n, yes, rate, labeled, accuracy] = stats(rows);
+        $("p").textContent =
+          "Completed comparisons in local history. Accuracy uses only labeled comparisons.";
+        cards([
+          ["Attempts", n],
+          ["Acceptance rate", rate],
+          ["Labeled pairs", labeled],
+          ["Labeled accuracy", accuracy],
+        ]);
+        let labels = [],
+          values = [];
+        for (let b = -1; b <= 9; b++) {
+          labels.push((b / 10).toFixed(1));
+          values.push(
+            ["REJECTED", "VERIFIED"].map((d) =>
+              rows.reduce(
+                (a, r) => a + (r[1] === d && r[2] === b ? r[3] : 0),
+                0,
+              ),
+            ),
+          );
+        }
+        $(".charts").className = "charts history";
+        $(".charts").innerHTML =
+          box(
+            "Verification decisions",
+            '<div class="ring"><div class="circle" style="background:conic-gradient(' +
+              green +
+              " " +
+              (100 * (n - yes)) / n +
+              "%," +
+              purple +
+              ' 0)"><div class="center"><b>' +
+              n +
+              "</b><small>Comparisons</small></div></div></div>" +
+              legend(["Rejected " + (n - yes), "Verified " + yes]),
+          ) +
+          box(
+            "Cosine similarity by decision",
+            bars(
+              labels,
+              values,
+              Math.max(4, 4 * Math.ceil(Math.max(...values.flat()) / 4)),
+              String,
+              ["Rejected", "Verified"],
+              700,
+            ),
+          );
+        table(
+          "Comparison history by model",
+          [
+            "Model",
+            "Attempts",
+            "Accepted",
+            "Acceptance rate",
+            "Labeled pairs",
+            "Labeled accuracy",
+          ],
+          Object.keys(pretty)
+            .filter((k) => rows.some((r) => r[0] === k))
+            .map((k) => [pretty[k], ...stats(rows.filter((r) => r[0] === k))]),
+        );
+        $("footer").textContent =
+          "The histogram shows the lower edge of each 0.1-wide bin. History includes 48 pilot comparisons and two unlabeled uploads. The 1,000-pair benchmark is separate.";
+      }
+      function performancePage() {
+        const r = data.evaluation,
+          l = r.map((v) => pretty[v.model]),
+          first = r[0];
+        $("p").textContent =
+          "DigiFace-1M · Synthetic identities · Non-commercial research · ONNX Runtime CPU · Single-image latency";
+        cards([
+          ["Test pairs", Number(first.pairs).toLocaleString("en-US")],
+          ["Genuine", first.test_genuine],
+          ["Impostor", first.test_impostor],
+          ["Excluded views", first.rejected_views],
+        ]);
+        $(".charts").className = "charts";
+        let scatter = '<svg viewBox="0 0 280 210">';
+        for (let i = 0; i <= 4; i++) {
+          scatter +=
+            '<path d="M44 ' +
+            (165 - 34 * i) +
+            'H260" stroke="#dce5ed"/>' +
+            txt(39, 169 - 34 * i, i * 25 + "%", "end") +
+            txt(44 + i * 54, 185, i * 10);
+        }
+        r.forEach((v, i) => {
+          scatter +=
+            '<circle cx="' +
+            (44 + 5.4 * v.mean_ms) +
+            '" cy="' +
+            (165 - 136 * v.accuracy) +
+            '" r="7" fill="' +
+            colors[i] +
+            '"><title>' +
+            l[i] +
+            " " +
+            num(v.mean_ms) +
+            " ms, " +
+            pct(v.accuracy) +
+            "</title></circle>";
+        });
+        scatter += txt(150, 206, "Mean latency (ms)") + "</svg>" + legend(l);
+        $(".charts").innerHTML =
+          box(
+            "Model size (MB)",
+            bars(
+              l,
+              r.map((v) => [+v.size_mb]),
+              100,
+              num,
+            ),
+          ) +
+          box(
+            "Inference latency (ms)",
+            bars(
+              l,
+              r.map((v) => [+v.mean_ms, +v.p95_ms]),
+              40,
+              num,
+              ["Mean", "P95"],
+            ),
+          ) +
+          box(
+            "Error rates (%)",
+            bars(
+              l,
+              r.map((v) => [100 * v.far, 100 * v.frr]),
+              20,
+              (n) => n.toFixed(1),
+              ["False accepts", "False rejects"],
+            ),
+          ) +
+          box("Accuracy vs latency", scatter);
+        table(
+          "Performance at validation cutoffs",
+          [
+            "Model",
+            "Cutoff",
+            "Accuracy",
+            "False accepts",
+            "False rejects",
+            "ROC-AUC",
+            "EER",
+            "Median ms",
+            "Shared accuracy",
+          ],
+          r.map((v) => [
+            pretty[v.model],
+            (+v.threshold).toFixed(6),
+            pct(v.accuracy),
+            v.false_accepts,
+            v.false_rejects,
+            (+v.roc_auc).toFixed(4),
+            pct(v.eer),
+            num(v.median_ms),
+            pct(v.fixed_accuracy),
+          ]),
+        );
+        $("footer").textContent =
+          "Both models use the same 1,000 pairs. Shared accuracy applies the FP32 cutoff to both models. Excluded views were skipped during preprocessing across all splits.";
+      }
+      function show() {
+        let perf = location.hash === "#performance";
+        $("label").hidden = perf;
+        $("#performance").setAttribute("aria-selected", perf);
+        $("#overview").setAttribute("aria-selected", !perf);
+        $("h1").textContent = $(
+          perf ? "#performance" : "#overview",
+        ).textContent;
+        perf ? performancePage() : historyPage();
+      }
+      $("select").onchange = historyPage;
+      document
+        .querySelectorAll("button")
+        .forEach((b) => (b.onclick = () => (location.hash = b.id)));
+      onhashchange = show;
+      show();
+    </script>
+  </body>
+</html>

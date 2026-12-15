@@ -1,0 +1,19 @@
+{
+  "name": "VerifiKYC",
+  "dataColors": [
+    "#087E75",
+    "#6356BC",
+    "#E89A4F",
+    "#3179AB",
+    "#AC5464",
+    "#477773",
+    "#315476",
+    "#876B9F"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#16364B",
+  "tableAccent": "#087E75",
+  "good": "#087E75",
+  "bad": "#BC4B55",
+  "neutral": "#D99135"
+}

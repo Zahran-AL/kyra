@@ -11,3 +11,7 @@ dist/
 results/private/
 *.log
 .tmp/
+.pbi/
+*.pbix
+*.pbit
+*.abf

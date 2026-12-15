@@ -108,6 +108,10 @@ Use the [local manifest workflow](docs/EXPERIMENTS.md#other-workflows) to genera
 
 Run `python -m analytics.export_excel` for results/verification_analytics.xlsx and four CSVs in results/private. The Evaluation sheet shows the latest offline benchmark. Verifications contains only persisted comparisons. Acceptance covers completed comparisons, while accuracy uses labeled rows. See the [Power BI dictionary, DAX and layout](analytics/powerbi/README.md). No PBIX is included.
 
+## Power BI dashboard
+
+Open the [two-page Power BI project](analytics/powerbi/VerifiKYC.pbip) and refresh the included aggregate snapshot. **Verification Overview** covers 50 historical comparisons. **Model Performance** compares both ONNX variants on 1,000 held-out synthetic pairs. The populations stay separate. See the [offline browser preview](analytics/powerbi/Preview.html) or [Desktop setup and refresh instructions](analytics/powerbi/README.md). The project was checked structurally and still needs native Desktop validation.
+
 ## Verify the installation
 
 ```powershell

@@ -1,0 +1,398 @@
+{
+  "name": "VerifiKYC",
+  "compatibilityLevel": 1567,
+  "model": {
+    "culture": "en-US",
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "sourceQueryCulture": "en-US",
+    "expressions": [
+      {
+        "name": "DataFolder",
+        "kind": "m",
+        "expression": "\"Snapshot\" meta [IsParameterQuery=true, Type=\"Text\", IsParameterQueryRequired=true]"
+      }
+    ],
+    "tables": [
+      {
+        "name": "History",
+        "columns": [
+          {
+            "name": "model_type",
+            "dataType": "string",
+            "sourceColumn": "model_type",
+            "summarizeBy": "none",
+            "isHidden": false
+          },
+          {
+            "name": "decision",
+            "dataType": "string",
+            "sourceColumn": "decision",
+            "summarizeBy": "none",
+            "isHidden": false
+          },
+          {
+            "name": "bin_index",
+            "dataType": "int64",
+            "sourceColumn": "bin_index",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "labeled",
+            "dataType": "int64",
+            "sourceColumn": "labeled",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "correct",
+            "dataType": "int64",
+            "sourceColumn": "correct",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Score band",
+            "dataType": "string",
+            "sourceColumn": "Score band",
+            "summarizeBy": "none",
+            "isHidden": false,
+            "sortByColumn": "bin_index"
+          },
+          {
+            "name": "row_count",
+            "dataType": "int64",
+            "sourceColumn": "row_count",
+            "summarizeBy": "none",
+            "isHidden": true
+          }
+        ],
+        "partitions": [
+          {
+            "name": "History",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Snapshot = #table({\"model_type\", \"decision\", \"bin_index\", \"row_count\", \"labeled\", \"correct\"}, {",
+                "    {\"fp32\", \"REJECTED\", -1, 2, 2, 2},",
+                "    {\"fp32\", \"REJECTED\", 0, 4, 4, 4},",
+                "    {\"fp32\", \"REJECTED\", 1, 3, 3, 3},",
+                "    {\"fp32\", \"REJECTED\", 2, 1, 1, 1},",
+                "    {\"fp32\", \"REJECTED\", 3, 1, 1, 1},",
+                "    {\"fp32\", \"REJECTED\", 4, 1, 1, 1},",
+                "    {\"fp32\", \"VERIFIED\", 8, 4, 2, 2},",
+                "    {\"fp32\", \"VERIFIED\", 9, 2, 2, 2},",
+                "    {\"int8\", \"REJECTED\", -1, 1, 1, 1},",
+                "    {\"int8\", \"REJECTED\", 0, 4, 4, 4},",
+                "    {\"int8\", \"REJECTED\", 1, 3, 3, 3},",
+                "    {\"int8\", \"REJECTED\", 2, 2, 2, 2},",
+                "    {\"int8\", \"REJECTED\", 3, 2, 2, 2},",
+                "    {\"int8\", \"VERIFIED\", 8, 2, 2, 2},",
+                "    {\"int8\", \"VERIFIED\", 9, 2, 2, 2},",
+                "    {\"pytorch\", \"REJECTED\", -1, 2, 2, 2},",
+                "    {\"pytorch\", \"REJECTED\", 0, 4, 4, 4},",
+                "    {\"pytorch\", \"REJECTED\", 1, 3, 3, 3},",
+                "    {\"pytorch\", \"REJECTED\", 2, 1, 1, 1},",
+                "    {\"pytorch\", \"REJECTED\", 3, 1, 1, 1},",
+                "    {\"pytorch\", \"REJECTED\", 4, 1, 1, 1},",
+                "    {\"pytorch\", \"VERIFIED\", 8, 2, 2, 2},",
+                "    {\"pytorch\", \"VERIFIED\", 9, 2, 2, 2}",
+                "}),",
+                "    Source = if DataFolder = \"Snapshot\" then Snapshot else",
+                "        let",
+                "            Raw = Table.PromoteHeaders(Csv.Document(File.Contents(DataFolder & \"\\Verifications.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]), [PromoteAllScalars=true]),",
+                "            Required = Table.SelectColumns(Raw, {\"model_type\",\"decision\",\"similarity_score\",\"is_correct\"}),",
+                "            Clean = Table.ReplaceValue(Required, \"\", null, Replacer.ReplaceValue, {\"is_correct\"}),",
+                "            Typed = Table.TransformColumnTypes(Clean, {{\"similarity_score\", type number}, {\"is_correct\", Int64.Type}}, \"en-US\"),",
+                "            Bins = Table.AddColumn(Typed, \"bin_index\", each List.Min({9, Number.RoundDown([similarity_score] * 10)}), Int64.Type),",
+                "            Grouped = Table.Group(Bins, {\"model_type\",\"decision\",\"bin_index\"}, {",
+                "                {\"row_count\", each Table.RowCount(_), Int64.Type},",
+                "                {\"labeled\", each List.NonNullCount([is_correct]), Int64.Type},",
+                "                {\"correct\", each List.Sum({0} & List.RemoveNulls([is_correct])), Int64.Type}})",
+                "        in Grouped,",
+                "    Counts = Table.TransformColumnTypes(Source, {{\"model_type\", type text}, {\"decision\", type text}, {\"bin_index\", Int64.Type}, {\"row_count\", Int64.Type}, {\"labeled\", Int64.Type}, {\"correct\", Int64.Type}}, \"en-US\"),",
+                "    Labels = Table.AddColumn(Counts, \"Score band\", each Number.ToText([bin_index]/10,\"0.0\",\"en-US\") & \" to \" & Number.ToText(([bin_index]+1)/10,\"0.0\",\"en-US\"), type text)",
+                "in Labels"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Attempts",
+            "expression": "SUM('History'[row_count])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Accepted",
+            "expression": "CALCULATE([Attempts], KEEPFILTERS('History'[decision] = \"VERIFIED\")) + 0",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Acceptance rate",
+            "expression": "DIVIDE([Accepted], [Attempts])",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Labeled pairs",
+            "expression": "SUM('History'[labeled])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Labeled accuracy",
+            "expression": "DIVIDE(SUM('History'[correct]), [Labeled pairs])",
+            "formatString": "0.0%"
+          }
+        ]
+      },
+      {
+        "name": "Evaluation",
+        "columns": [
+          {
+            "name": "model",
+            "dataType": "string",
+            "sourceColumn": "model",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "size_mb",
+            "dataType": "double",
+            "sourceColumn": "size_mb",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "mean_ms",
+            "dataType": "double",
+            "sourceColumn": "mean_ms",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "median_ms",
+            "dataType": "double",
+            "sourceColumn": "median_ms",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "p95_ms",
+            "dataType": "double",
+            "sourceColumn": "p95_ms",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "pairs",
+            "dataType": "int64",
+            "sourceColumn": "pairs",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "threshold",
+            "dataType": "double",
+            "sourceColumn": "threshold",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "accuracy",
+            "dataType": "double",
+            "sourceColumn": "accuracy",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "far",
+            "dataType": "double",
+            "sourceColumn": "far",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "frr",
+            "dataType": "double",
+            "sourceColumn": "frr",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "roc_auc",
+            "dataType": "double",
+            "sourceColumn": "roc_auc",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "eer",
+            "dataType": "double",
+            "sourceColumn": "eer",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "false_accepts",
+            "dataType": "int64",
+            "sourceColumn": "false_accepts",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "false_rejects",
+            "dataType": "int64",
+            "sourceColumn": "false_rejects",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "fixed_accuracy",
+            "dataType": "double",
+            "sourceColumn": "fixed_accuracy",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "test_genuine",
+            "dataType": "int64",
+            "sourceColumn": "test_genuine",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "test_impostor",
+            "dataType": "int64",
+            "sourceColumn": "test_impostor",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "rejected_views",
+            "dataType": "int64",
+            "sourceColumn": "rejected_views",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Variant",
+            "dataType": "string",
+            "sourceColumn": "Variant",
+            "summarizeBy": "none",
+            "isHidden": false
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Evaluation",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Snapshot = #table({\"model\", \"size_mb\", \"mean_ms\", \"median_ms\", \"p95_ms\", \"pairs\", \"threshold\", \"accuracy\", \"far\", \"frr\", \"roc_auc\", \"eer\", \"false_accepts\", \"false_rejects\", \"fixed_accuracy\", \"test_genuine\", \"test_impostor\", \"rejected_views\"}, {",
+                "    {\"fp32\", 93.958722, 18.099334799999998, 17.35975, 23.227695, 1000, 0.4060074985027313, 0.898, 0.044, 0.16, 0.957164, 0.1, 22, 80, 0.898, 500, 500, 21},",
+                "    {\"int8\", 24.428851, 32.462434699999996, 31.54775, 38.57241, 1000, 0.3834160268306732, 0.898, 0.062, 0.142, 0.9531080000000001, 0.10799999999999998, 31, 71, 0.892, 500, 500, 21}",
+                "}),",
+                "    Source = if DataFolder = \"Snapshot\" then Snapshot else Table.PromoteHeaders(Csv.Document(File.Contents(DataFolder & \"\\Evaluation.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]), [PromoteAllScalars=true]),",
+                "    Selected = Table.SelectColumns(Source, Table.ColumnNames(Snapshot)),",
+                "    Typed = Table.TransformColumnTypes(Selected, {{\"model\", type text}, {\"size_mb\", type number}, {\"mean_ms\", type number}, {\"median_ms\", type number}, {\"p95_ms\", type number}, {\"pairs\", Int64.Type}, {\"threshold\", type number}, {\"accuracy\", type number}, {\"far\", type number}, {\"frr\", type number}, {\"roc_auc\", type number}, {\"eer\", type number}, {\"false_accepts\", Int64.Type}, {\"false_rejects\", Int64.Type}, {\"fixed_accuracy\", type number}, {\"test_genuine\", Int64.Type}, {\"test_impostor\", Int64.Type}, {\"rejected_views\", Int64.Type}}, \"en-US\"),",
+                "    Labels = Table.AddColumn(Typed, \"Variant\", each if [model]=\"fp32\" then \"FP32\" else if [model]=\"int8\" then \"Mixed INT8\" else [model], type text)",
+                "in Labels"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Test pairs",
+            "expression": "SELECTEDVALUE('Evaluation'[pairs])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Genuine",
+            "expression": "SELECTEDVALUE('Evaluation'[test_genuine])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Impostor",
+            "expression": "SELECTEDVALUE('Evaluation'[test_impostor])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Excluded views",
+            "expression": "SELECTEDVALUE('Evaluation'[rejected_views])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Size MB",
+            "expression": "SELECTEDVALUE('Evaluation'[size_mb])",
+            "formatString": "0.00"
+          },
+          {
+            "name": "Mean ms",
+            "expression": "SELECTEDVALUE('Evaluation'[mean_ms])",
+            "formatString": "0.00"
+          },
+          {
+            "name": "Median ms",
+            "expression": "SELECTEDVALUE('Evaluation'[median_ms])",
+            "formatString": "0.00"
+          },
+          {
+            "name": "P95 ms",
+            "expression": "SELECTEDVALUE('Evaluation'[p95_ms])",
+            "formatString": "0.00"
+          },
+          {
+            "name": "Test accuracy",
+            "expression": "SELECTEDVALUE('Evaluation'[accuracy])",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "False accept rate",
+            "expression": "SELECTEDVALUE('Evaluation'[far])",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "False reject rate",
+            "expression": "SELECTEDVALUE('Evaluation'[frr])",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "ROC-AUC",
+            "expression": "SELECTEDVALUE('Evaluation'[roc_auc])",
+            "formatString": "0.0000"
+          },
+          {
+            "name": "Equal error rate",
+            "expression": "SELECTEDVALUE('Evaluation'[eer])",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Cutoff",
+            "expression": "SELECTEDVALUE('Evaluation'[threshold])",
+            "formatString": "0.000000"
+          },
+          {
+            "name": "False accepts",
+            "expression": "SELECTEDVALUE('Evaluation'[false_accepts])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "False rejects",
+            "expression": "SELECTEDVALUE('Evaluation'[false_rejects])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Shared accuracy",
+            "expression": "SELECTEDVALUE('Evaluation'[fixed_accuracy])",
+            "formatString": "0.0%"
+          }
+        ]
+      }
+    ]
+  }
+}
