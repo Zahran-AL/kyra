@@ -2,6 +2,22 @@
 
 A local facial verification research workspace for comparing the storage, latency and verification errors of FaceNet encoders. On 1,000 labeled DigiFace-1M pairs, mixed INT8 reduced the ONNX file size by **74.0%** and increased mean latency by **79.4%** on a Ryzen 7 5700U. Both models achieved **89.8% accuracy** at independently selected thresholds.
 
+<p align="center">
+  <img alt="Kyra tech stack — Python, PyTorch, FastAPI, React, TypeScript, PostgreSQL and Docker" src="https://skillicons.dev/icons?i=py,pytorch,fastapi,react,ts,postgres,docker" />
+</p>
+
+<p align="center">
+  <img alt="Python 3.11" src="https://img.shields.io/badge/Python-3.11-3776AB?style=for-the-badge&amp;logo=python&amp;logoColor=white" />
+  <img alt="PyTorch 2.2.2" src="https://img.shields.io/badge/PyTorch-2.2.2-D7472B?style=for-the-badge&amp;logo=pytorch&amp;logoColor=white" />
+  <img alt="ONNX Runtime 1.21.1" src="https://img.shields.io/badge/ONNX%20Runtime-1.21.1-005BA1?style=for-the-badge&amp;logo=onnx&amp;logoColor=white" />
+  <img alt="FastAPI 0.168.1" src="https://img.shields.io/badge/FastAPI-0.168.1-008578?style=for-the-badge&amp;logo=fastapi&amp;logoColor=white" />
+  <br />
+  <img alt="React 19.3.1" src="https://img.shields.io/badge/React-19.3.1-087EA4?style=for-the-badge&amp;logo=react&amp;logoColor=white" />
+  <img alt="TypeScript 5.8.3" src="https://img.shields.io/badge/TypeScript-5.8.3-3178C6?style=for-the-badge&amp;logo=typescript&amp;logoColor=white" />
+  <img alt="PostgreSQL 16" src="https://img.shields.io/badge/PostgreSQL-16-4169A1?style=for-the-badge&amp;logo=postgresql&amp;logoColor=white" />
+  <img alt="Docker Compose" src="https://img.shields.io/badge/Docker-Compose-1465C0?style=for-the-badge&amp;logo=docker&amp;logoColor=white" />
+</p>
+
 ![Verification workspace](docs/workspace.png)
 
 Use only authorized or synthetic portraits. A similarity score cannot establish legal identity. This prototype has no liveness checks, authentication or production hardening.
