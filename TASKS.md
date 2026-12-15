@@ -1,4 +1,4 @@
-# Acceptance checklist and phase report
+# Kyra acceptance checklist and phase report
 
 | Status | Phase and verified work | Files | Commands and evidence | Decision, limitation and next step |
 |---|---|---|---|---|
@@ -13,5 +13,9 @@
 | DONE | 8 • Document installation, experiments, verified outcomes and CV summary | README.md, docs/, analytics/powerbi/README.md | Checked local reports, screen captures and Git exclusions. | Exact reruns need the original external synthetic sheet. Keep conclusions exploratory. |
 | DONE | Follow-up public benchmark | experiments/digiface.py, tests/test_digiface.py, results/, docs/EXPERIMENTS.md | python -m experiments.digiface completed 1,000 labeled test pairs. All 16 tests passed. | DigiFace-1M is synthetic and restricted to non-commercial research. No customer accuracy claims. |
 | DONE | Two-page Power BI project and offline preview | analytics/powerbi/, tests/test_powerbi.py | Schema validation, TOM round trip, M syntax, data reconciliation, visual bindings, geometry and browser filter checks passed. | Embedded aggregate snapshot and optional CSV refresh. |
-| BLOCKED | Native Power BI Desktop validation and PBIX packaging | analytics/powerbi/VerifiKYC.pbip | Power BI Desktop unavailable | Open the project, refresh and verify the two pages in Desktop before saving a PBIX. |
-| TODO | Optional P1 design and application containers | — | Outside the critical path | Figma and full application images deferred. PostgreSQL runs in Compose. |
+| BLOCKED | Native Power BI Desktop validation and PBIX packaging | analytics/powerbi/Kyra.pbip | Power BI Desktop unavailable | Open the project, refresh and verify the two pages in Desktop before saving a PBIX. |
+| DONE | Rename the project to Kyra | React, FastAPI, docs, Power BI project, preview and tests | Checked browser title, OpenAPI title, renamed report links, all 29 schema documents and the semantic model round trip. | Existing GitHub repository and database volume retained. |
+| DONE | Containerize React, FastAPI and PostgreSQL | compose.yaml, Dockerfile, requirements.docker.txt, frontend/Dockerfile, frontend/nginx.conf, both build ignore files and .env.example | docker compose config --quiet, docker compose up -d --build --wait, docker compose ps, nginx -t and alembic check passed. All three services healthy. | CPU-only Linux AMD64. Nginx serves the production build on 8080 and proxies /api. Application containers run non-root and read-only. Supply authorized weights separately. |
+| DONE | Test the complete stack on a separate database | tests/test_compose.py, frontend/smoke.mjs, docs/*.png, README.md | Fresh kyra-check volume migrated to 001. With KYRA_URL and SYNTHETIC_SHEET set, python -m pytest -q passed all 19 tests. node smoke.mjs passed in Chrome through port 18080. | Verified all three encoders, 413/422 responses, Swagger, persisted history, pagination, benchmark charts, mobile widths and Excel download. The Starlette TestClient warning remains. |
+| DONE | Check persistence and isolation | Named PostgreSQL volumes and read-only mounts | docker compose -p kyra-check up -d --force-recreate --wait retained all 13 test IDs. The original kyra_pgdata volume still contains 50 records. | Removed test containers with down while retaining the test volume. No private inputs, credentials or local model files packaged in either application image. |
+| TODO | Optional P1 interface prototype | — | Outside the critical path | Figma deferred. |

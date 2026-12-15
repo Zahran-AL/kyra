@@ -25,7 +25,7 @@ from app.database import repository
 from app.database.connection import engine
 
 app = FastAPI(
-    title="VerifiKYC",
+    title="Kyra",
     description="Local research only. Submit authorized portraits only. Cosine is not an identity probability.",
 )
 lock = Lock()

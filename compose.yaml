@@ -1,3 +1,4 @@
+name: kyra
 services:
   db:
     image: postgres:16-alpine
@@ -5,12 +6,48 @@ services:
       POSTGRES_USER: kyra
       POSTGRES_DB: kyra
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
-    ports: ["127.0.0.1:55432:5432"]
+    ports: ["127.0.0.1:${KYRA_DB_PORT:-55432}:5432"]
     volumes: ["pgdata:/var/lib/postgresql/data"]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U kyra -d kyra"]
       interval: 2s
       timeout: 5s
       retries: 30
+
+  backend:
+    build: .
+    platform: linux/amd64
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://kyra:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/kyra
+      THRESHOLD: ${THRESHOLD:-0.70}
+      FRONTEND_ORIGIN: http://localhost:${KYRA_HTTP_PORT:-8080}
+    volumes:
+      - ./models:/srv/kyra/models:ro
+      - ./results/benchmark.json:/srv/kyra/results/benchmark.json:ro
+    read_only: true
+    tmpfs: ["/tmp:size=128m,mode=1777"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4)"]
+      interval: 5s
+      timeout: 6s
+      start_period: 60s
+      retries: 12
+
+  frontend:
+    build: ./frontend
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports: ["127.0.0.1:${KYRA_HTTP_PORT:-8080}:8080"]
+    read_only: true
+    tmpfs: ["/tmp:size=32m,mode=1777"]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/ | grep -q 'Kyra' && wget -qO- http://127.0.0.1:8080/api/health | grep -q 'ok'"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
 volumes:
   pgdata: {}

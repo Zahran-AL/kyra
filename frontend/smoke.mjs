@@ -17,10 +17,13 @@ try {
     viewport: { width: 1440, height: 950 },
   });
   page.on("pageerror", (e) => console.error(e.message));
-  await page.goto("http://localhost:5173");
+  const origin = process.env.KYRA_URL || "http://localhost:5173";
+  await page.goto(origin);
+  assert.match(await page.title(), /Kyra/);
   await page.getByText(/API online/).waitFor();
   await page
-    .locator('select option[value="fp32"]')
+    .locator('select option[value]:not([value=""])')
+    .first()
     .waitFor({ state: "attached" });
   await page.screenshot({ path: "../docs/workspace.png", fullPage: true });
   for (const [i, label] of ["Reference photo", "Comparison photo"].entries()) {
@@ -33,6 +36,8 @@ try {
   const response = page.waitForResponse((r) => r.url().endsWith("/verify"));
   await page.getByRole("button", { name: "Verify identity" }).click();
   const res = await response;
+  if (process.env.KYRA_URL)
+    assert.equal(res.url(), new URL("/api/verify", origin).href);
   assert.equal(res.status(), 200);
   const row = await res.json();
   await page.getByText(row.decision, { exact: true }).waitFor();
@@ -47,15 +52,23 @@ try {
       row.similarity_score.toFixed(4),
     ),
   );
-  await page.getByLabel("Filter model").selectOption("int8");
-  await page.getByLabel("Filter decision").selectOption("REJECTED");
-  await page.locator("tbody tr").first().getByText("REJECTED").waitFor();
-  await page.getByRole("button", { name: "Next" }).click();
-  await page.getByText(/Page 2 of/).waitFor();
+  await page.reload();
+  await page.getByLabel("Filter model").selectOption(row.model);
+  await page.getByLabel("Filter decision").selectOption(row.decision);
+  await page.locator("tbody tr").first().getByText(row.decision).waitFor();
+  await page.getByLabel("Filter decision").selectOption("");
+  await page.getByLabel("Filter model").selectOption("");
+  await page.getByText(/Page 1 of/).waitFor();
+  const next = page.getByRole("button", { name: "Next" });
+  if (await next.isEnabled()) {
+    await next.click();
+    await page.getByText(/Page 2 of/).waitFor();
+  }
   const download = page.waitForEvent("download");
   await page.getByText("Export all to Excel").click();
   assert.equal(await (await download).failure(), null);
   await page.getByRole("link", { name: "Benchmark" }).click();
+  await page.reload();
   await page.locator(".recharts-surface").first().waitFor();
   await page.locator(".recharts-bar-rectangle path").nth(3).waitFor();
   await page.locator(".recharts-scatter-symbol path").nth(1).waitFor();

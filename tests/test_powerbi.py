@@ -13,7 +13,7 @@ def read(path):
 
 
 def project():
-    report = ROOT / read(ROOT / "VerifiKYC.pbip")["artifacts"][0]["report"]["path"]
+    report = ROOT / read(ROOT / "Kyra.pbip")["artifacts"][0]["report"]["path"]
     model = (
         report / read(report / "definition.pbir")["datasetReference"]["byPath"]["path"]
     )

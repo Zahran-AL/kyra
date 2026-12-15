@@ -335,7 +335,7 @@ function App() {
       <aside>
         <div className="brand">
           <ShieldCheck size={32} />
-          VerifiKYC
+          Kyra
         </div>
         <nav>
           <NavLink end to="/">

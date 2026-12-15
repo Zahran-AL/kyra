@@ -4,7 +4,7 @@
 
 | Information          | Details                                 |
 | -------------------- | --------------------------------------- |
-| Project name         | VerifiKYC                               |
+| Project name         | Kyra                               |
 | Version              | 1.1 — MVP                               |
 | Development duration | 24–48 hours                             |
 | Project type         | Applied AI & Data Analytics             |
@@ -20,7 +20,7 @@ Financial technology platforms and banking institutions require reliable identit
 
 Deep learning-based facial verification can support this process by comparing a user's selfie with a reference identity photo. However, deploying deep learning models introduces challenges related to computational efficiency, inference latency, model size, and verification accuracy.
 
-VerifiKYC is an experimental e-KYC prototype that combines deep learning-based facial verification, model optimization, API deployment, and business intelligence analytics within an integrated system.
+Kyra is an experimental e-KYC prototype that combines deep learning-based facial verification, model optimization, API deployment, and business intelligence analytics within an integrated system.
 
 ### 1.2 Problem Statement
 
@@ -572,7 +572,7 @@ The interface is secondary to model correctness and experimental reproducibility
 ## 8. Repository Structure
 
 ```text
-verifikyc/
+kyra/
 ├── app/
 │   ├── api/
 │   │   ├── main.py

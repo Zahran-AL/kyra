@@ -1,4 +1,4 @@
-# VerifiKYC
+# Kyra
 
 A local facial verification research workspace for comparing the storage, latency and verification errors of FaceNet encoders. On 1,000 labeled DigiFace-1M pairs, mixed INT8 reduced the ONNX file size by **74.0%** and increased mean latency by **79.4%** on a Ryzen 7 5700U. Both models achieved **89.8% accuracy** at independently selected thresholds.
 
@@ -10,7 +10,7 @@ Use only authorized or synthetic portraits. A similarity score cannot establish 
 
 ```mermaid
 flowchart LR
-    UI[React + Vite] -->|REST| API[FastAPI]
+    UI[React build served by Nginx] -->|/api| API[FastAPI]
     API --> CV[Pillow, MTCNN and OpenCV]
     CV --> ML[FaceNet on PyTorch or ONNX Runtime]
     ML --> Score[Cosine and threshold]
@@ -24,7 +24,53 @@ flowchart LR
 
 The React Router client uses TypeScript, Tailwind CSS and Recharts. The Python 3.11 modular monolith uses Pydantic, SQLAlchemy, psycopg and Alembic. NumPy and scikit-learn support evaluation. See the [PRD](docs/PRD.md), [architecture](docs/ARCHITECTURE.md), [implementation plan](docs/IMPLEMENTATION_PLAN.md) and [phase evidence](TASKS.md).
 
-## Run locally
+## Run Kyra with Docker Compose
+
+Use Docker Desktop with Linux containers on x86-64 and Compose v2 or later. Run the following from the repository root in PowerShell. Host Python and Node are optional for running the app. The first build downloads the locked CPU inference dependencies.
+
+1. Generate local credentials once. Keep your existing `.env` and password if you already have a database.
+
+```powershell
+if (!(Test-Path .env)) {
+    docker run --rm --mount "type=bind,source=$PWD,target=/work" -w /work python:3.11-slim-bookworm python scripts/setup_env.py
+}
+```
+
+2. Review the [checkpoint terms](#weights) and use only authorized weights. Skip the download if the checkpoint is present.
+
+```powershell
+New-Item -ItemType Directory -Force models | Out-Null
+if (!(Test-Path models/facenet.pt)) {
+    curl.exe -fL https://github.com/timesler/facenet-pytorch/releases/download/v2.2.9/20180402-114759-vggface2.pt -o models/facenet.pt
+}
+if ((Get-FileHash models/facenet.pt).Hash -ne '281CEBCA8662831ADB987A874BDCB36E73F5B1C6DC5EE5878F305E985625D99B') {
+    throw 'Unexpected FaceNet checkpoint'
+}
+```
+
+3. Start the three services and verify readiness.
+
+```powershell
+docker compose config --quiet
+docker compose up -d --build --wait --wait-timeout 180
+docker compose ps
+Invoke-RestMethod http://127.0.0.1:8080/api/health
+Invoke-RestMethod http://127.0.0.1:8080/api/models
+```
+
+Open [Kyra](http://localhost:8080), [Benchmark](http://localhost:8080/benchmark), [History and Excel](http://localhost:8080/history) or [Swagger](http://localhost:8080/api/docs). Browser requests go to the same origin under `/api`. Prepend that prefix to the API paths listed below. The host development commands are unnecessary for Compose.
+
+| Service | Runtime and storage |
+|---|---|
+| frontend | Node 22 builds the Vite client. Nginx serves its static files, handles React Router deep links and forwards API calls. Host port `KYRA_HTTP_PORT` defaults to 8080 on loopback. |
+| backend | Python 3.11, CPU PyTorch and ONNX Runtime. After PostgreSQL is healthy, Alembic upgrades to head before Uvicorn starts. Port 8000 stays inside Compose. The API reads `models/` and `results/benchmark.json` from read-only mounts. |
+| db | PostgreSQL 16 on the Compose network at `db:5432`. Named volume `kyra_pgdata` persists metadata. Loopback port `KYRA_DB_PORT` defaults to 55432 for host tools. |
+
+Use the generated hexadecimal password. Compose uses POSTGRES_PASSWORD to connect internally. The root DATABASE_URL and VITE_API_URL are for host development only. If changing the published database port, also adjust the host DATABASE_URL. THRESHOLD applies to both modes. Changing POSTGRES_PASSWORD does not rotate an existing volume's credentials.
+
+The checkpoint enables PyTorch. Optional `models/fp32.onnx` and `models/int8.onnx` enable the other encoders. The benchmark dashboard reads the saved report independently. The image excludes model files, private exports, development tools and the offline experiment runner. Run research scripts in the host environment. Restart the backend after updating weights. Use `docker compose logs --tail 60 backend` to troubleshoot startup, `docker compose stop` to pause and `docker compose down` to remove containers while retaining the database. Avoid `down -v` on a database you intend to keep.
+
+## Run locally without application containers
 
 Verified on Windows x64 with PowerShell, uv, Node 22.19, npm 10 and Docker Desktop using Linux containers. Start in the repository root. Use an empty PostgreSQL volume on first setup. Keep the generated .env private. The setup script refuses to overwrite an existing file.
 
@@ -35,7 +81,7 @@ uv pip install --dry-run -r requirements.txt
 uv pip install -r requirements.txt
 uv pip check
 python scripts/setup_env.py
-docker compose up -d --wait
+docker compose up -d --wait db
 alembic upgrade head
 alembic check
 npm.cmd --prefix frontend ci
@@ -110,7 +156,7 @@ Run `python -m analytics.export_excel` for results/verification_analytics.xlsx a
 
 ## Power BI dashboard
 
-Open the [two-page Power BI project](analytics/powerbi/VerifiKYC.pbip) and refresh the included aggregate snapshot. **Verification Overview** covers 50 historical comparisons. **Model Performance** compares both ONNX variants on 1,000 held-out synthetic pairs. The populations stay separate. See the [offline browser preview](analytics/powerbi/Preview.html) or [Desktop setup and refresh instructions](analytics/powerbi/README.md). The project was checked structurally and still needs native Desktop validation.
+Open the [two-page Power BI project](analytics/powerbi/Kyra.pbip) and refresh the included aggregate snapshot. **Verification Overview** covers 50 historical comparisons. **Model Performance** compares both ONNX variants on 1,000 held-out synthetic pairs. The populations stay separate. See the [offline browser preview](analytics/powerbi/Preview.html) or [Desktop setup and refresh instructions](analytics/powerbi/README.md). The project was checked structurally and still needs native Desktop validation.
 
 ## Verify the installation
 
@@ -122,7 +168,27 @@ Set-Location frontend
 node smoke.mjs
 ```
 
-Use migrated local PostgreSQL. The API tests use rollback for test inserts. Real inference tests require the checkpoint and SYNTHETIC_SHEET. Without the sheet, three tests skip. The browser smoke test requires Chrome, both servers, the activated Python environment, the sheet, and the seeded pilot with at least 11 rejected INT8 rows. It writes a real unlabeled comparison to history, checks Excel download and charts and updates portrait-free screenshots. Run `python -m analytics.export_excel` from the root again to refresh local exports.
+Use migrated local PostgreSQL. TestClient inserts roll back. Real inference checks require the checkpoint and SYNTHETIC_SHEET. The browser test requires Chrome, both servers, the activated Python environment and the sheet. It saves one unlabeled comparison, checks history, Excel download, charts and mobile widths, and updates portrait-free screenshots. It checks pagination when there are enough rows. Run `python -m analytics.export_excel` from the root to refresh local exports.
+
+### Isolated container smoke test
+
+Run from the project root with host test dependencies installed and the virtual environment active. Set SYNTHETIC_SHEET to an authorized external 4×4 sheet in the [pilot layout](docs/EXPERIMENTS.md#other-workflows). Use a separate Compose project because this test writes real comparisons. The first two tiles should show the same fictional subject and the third a different subject.
+
+```powershell
+$env:KYRA_DB_PORT = '55433'
+$env:KYRA_HTTP_PORT = '18080'
+$env:KYRA_URL = 'http://127.0.0.1:18080'
+docker compose -p kyra-check up -d --build --wait --wait-timeout 180
+docker compose -p kyra-check exec -T backend alembic check
+python -m pytest -q tests/test_compose.py
+Push-Location frontend
+node smoke.mjs
+Pop-Location
+docker compose -p kyra-check down
+Remove-Item Env:KYRA_URL, Env:KYRA_DB_PORT, Env:KYRA_HTTP_PORT
+```
+
+The test database has its own named volume. The live API test verifies the saved 1,000-pair report, two real comparisons per installed encoder, rejected requests, history filters, SQL counts and the downloaded workbook.
 
 ## Privacy and limitations
 

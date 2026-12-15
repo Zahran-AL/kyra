@@ -1,0 +1,16 @@
+# Resolve only API dependencies, constrained to the verified project lock.
+-c requirements.txt
+torch @ https://download.pytorch.org/whl/cpu/torch-2.2.2%2Bcpu-cp311-cp311-linux_x86_64.whl
+torchvision @ https://download.pytorch.org/whl/cpu/torchvision-0.17.2%2Bcpu-cp311-cp311-linux_x86_64.whl
+facenet-pytorch
+opencv-python-headless
+onnxruntime
+pandas
+openpyxl
+fastapi
+uvicorn
+pydantic-settings
+sqlalchemy
+psycopg[binary]
+alembic
+python-multipart

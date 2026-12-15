@@ -1,6 +1,6 @@
-# VerifiKYC Power BI report
+# Kyra Power BI report
 
-Open [VerifiKYC.pbip](VerifiKYC.pbip) in a recent Power BI Desktop for Windows. Keep the .pbip file and both sibling folders together. Enable Power BI project and enhanced report format support in Desktop’s preview settings if your version requires it. Select **Home → Refresh** to load the included snapshot. The project contains no data cache. If Desktop is unavailable, open [Preview.html](Preview.html) in a browser. It is an offline HTML companion with a working model filter, not a capture of the Power BI engine.
+Open [Kyra.pbip](Kyra.pbip) in a recent Power BI Desktop for Windows. Keep the .pbip file and both sibling folders together. Enable Power BI project and enhanced report format support in Desktop’s preview settings if your version requires it. Select **Home → Refresh** to load the included snapshot. The project contains no data cache. If Desktop is unavailable, open [Preview.html](Preview.html) in a browser. It is an offline HTML companion with a working model filter, not a capture of the Power BI engine.
 
 | Page | What to check after refresh |
 |---|---|
