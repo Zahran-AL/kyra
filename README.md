@@ -1,6 +1,6 @@
 # VerifiKYC
 
-A local facial verification research workspace for comparing the storage, latency and verification errors of FaceNet encoders. A smaller model can still be slower. In a synthetic pilot on a Ryzen 7 5700U, static quantization reduced the ONNX file by **74.0%** and increased mean inference time by **9.3%**.
+A local facial verification research workspace for comparing the storage, latency and verification errors of FaceNet encoders. On 1,000 labeled DigiFace-1M pairs, mixed INT8 reduced the ONNX file size by **74.0%** and increased mean latency by **79.4%** on a Ryzen 7 5700U. Both models achieved **89.8% accuracy** at independently selected thresholds.
 
 ![Verification workspace](docs/workspace.png)
 
@@ -53,7 +53,7 @@ curl.exe -fL https://github.com/timesler/facenet-pytorch/releases/download/v2.2.
 python -c "from app.core.verification import encoder; print(encoder('pytorch').training)"
 ```
 
-The last command should print False. PyTorch can serve comparisons immediately. Generate the two ONNX variants using the experiment below before starting the API if you want all three models.
+The last command should print False. PyTorch can serve comparisons immediately. Generate the two ONNX variants using the optional local manifest workflow below before starting the API if you want all three models.
 
 ### Start the services
 
@@ -81,29 +81,32 @@ curl.exe -F "reference=@data/a.jpg" -F "comparison=@data/b.jpg" -F "model=pytorc
 
 Use a known-length multipart request with one face per still JPEG/PNG, at most 5 MiB each, at least 40 pixels per side and at most 12 MP. Invalid content or face count returns 422, unsupported request media 415, size violations 413 and unavailable services 503. The response includes a UUID, UTC timestamp, model, cosine in [−1,1], threshold, decision and paired inference time. VERIFIED means cosine ≥ threshold. No identity probability is calculated.
 
-## Reproduce the experiment
+## Reproduce the DigiFace-1M benchmark
 
-Use the [experiment protocol and manifest](docs/EXPERIMENTS.md) with authorized local inputs. Alternatively point SYNTHETIC_SHEET to an external square PNG with the documented 4×4 arrangement. The research code reads it in memory. The source sheet is intentionally excluded, so a different sheet will not reproduce identical scores.
+[Microsoft’s DigiFace-1M](https://github.com/microsoft/DigiFace1M) supplies labeled synthetic identities. The [R-UDA license](https://github.com/microsoft/DigiFace1M/blob/main/LICENSE) limits the data to non-commercial computational research and prohibits commercial use of the results. Review the terms before running.
 
-```powershell
-$env:SYNTHETIC_SHEET = 'C:\path\to\authorized-synthetic-sheet.png'
-python -m experiments.benchmark --persist
-python -m analytics.export_excel
-```
+After installing the checkpoint, run `python -m experiments.digiface` from the root. The script streams archive ranges into memory, exports FP32, checks PyTorch parity, calibrates mixed INT8 and evaluates both encoders. It writes research graphs to ignored `models/digiface/` and replaces the benchmark reports. The live API models, default cutoff and PostgreSQL history stay unchanged.
 
-The first command after setting the environment variable exports ONNX, checks numerical parity, calibrates mixed INT8, evaluates both ONNX graphs and PyTorch, and inserts test metadata. Without --persist it only writes model and report files. The second generates results/verification_analytics.xlsx and four CSVs in results/private. Import them using the [Power BI field dictionary, DAX and two-page layout](analytics/powerbi/README.md). Power BI Desktop was unavailable. No PBIX is included.
+### Measured results on 1,000 held-out pairs
 
-### Recorded synthetic pilot
+The study used 10 synthetic identities for calibration, 20 for threshold validation and 50 for testing. Each model scored the same 500 genuine and 500 impostor pairs. Latencies cover 1,000 single-image encoder calls per model on ONNX Runtime CPU with four threads.
 
-| Variant | MB | Mean ms | Median ms | P95 ms | Cutoff | Correct | FAR | FRR | AUC | EER |
+| ONNX model | Size (MB) | Mean (ms) | Median (ms) | P95 (ms) | Cutoff | Accuracy | FAR | FRR | ROC-AUC | EER |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| ONNX FP32 | 93.96 | 43.68 | 42.50 | 52.91 | 0.5374 | 16/16 | 0/12 | 0/4 | 1.00 | 0% |
-| ONNX mixed INT8 | 24.43 | 47.73 | 48.52 | 53.45 | 0.5209 | 16/16 | 0/12 | 0/4 | 1.00 | 0% |
-| PyTorch FP32 | 111.90 | 143.35 | 140.70 | 176.14 | 0.5374 | 16/16 | 0/12 | 0/4 | 1.00 | 0% |
+| FP32 | 93.96 | 18.10 | 17.36 | 23.23 | 0.406007 | 89.8% | 4.4% | 16.0% | 0.9572 | 10.0% |
+| Mixed INT8 | 24.43 | 32.46 | 31.55 | 38.57 | 0.383416 | 89.8% | 6.2% | 14.2% | 0.9531 | 10.8% |
 
-These are batch-one encoder times, with five warm-ups and 40 measurements per variant. The PyTorch checkpoint includes a classifier. ONNX Runtime used signed static QDQ quantization for convolution and matrix products. Kernel precision was not profiled. [JSON](results/benchmark.json) · [CSV](results/benchmark.csv) · [Timings](results/latency.csv) · [Dashboard screenshot](docs/benchmark.png)
+Both models got 898 pairs right at their own validation cutoffs. Mixed INT8 recorded 31 false accepts and 71 false rejects, compared with 22 and 80 for FP32. At the shared FP32 cutoff, INT8 accuracy was 89.2%. **FP32 was faster in all four passes.**
 
-The test used only four intended synthetic identities and 16 dependent pairs. The detector was adjusted after inspecting one ambiguous tile. These results show that the pipeline runs. They cannot estimate customer accuracy, demographic fairness or the safety of an operating threshold. Acceptance counts all successful requests with a VERIFIED decision, whereas accuracy counts correct predictions among labeled comparisons only.
+The pipeline skipped 21 of 421 candidate images during preprocessing. Repeated use of the remaining images makes pairs dependent. These measurements apply to accepted synthetic faces and cannot predict customer outcomes.
+
+[Experiment report](docs/EXPERIMENTS.md) · [JSON](results/benchmark.json) · [CSV](results/benchmark.csv) · [Timings](results/latency.csv) · [Dashboard screenshot](docs/benchmark.png)
+
+### Optional local API models and analytics
+
+Use the [local manifest workflow](docs/EXPERIMENTS.md#other-workflows) to generate the API’s ONNX files with separately authorized inputs. Alternatively, set SYNTHETIC_SHEET to the external 4×4 synthetic contact sheet described in the linked pilot and run `python -m experiments.benchmark --persist`. This alternative replaces the latest benchmark reports and adds labeled rows to PostgreSQL.
+
+Run `python -m analytics.export_excel` for results/verification_analytics.xlsx and four CSVs in results/private. The Evaluation sheet shows the latest offline benchmark. Verifications contains only persisted comparisons. Acceptance covers completed comparisons, while accuracy uses labeled rows. See the [Power BI dictionary, DAX and layout](analytics/powerbi/README.md). No PBIX is included.
 
 ## Verify the installation
 
@@ -121,8 +124,8 @@ Use migrated local PostgreSQL. The API tests use rollback for test inserts. Real
 
 Use a trusted local machine. Model files, .env, private reports and image inputs must remain outside Git. The application bounds requests and keeps multipart files in memory. It stores scalar metadata only, including scores and times. Treat those records and exports as sensitive. The local history and export routes have no authentication. Do not expose the servers publicly. No OCR, customer ID processing, anti-spoofing or fraud adjudication is included. The dependency lock targets the tested Windows CPU environment and an older FaceNet stack. Revalidate dependencies before changing platforms.
 
-Further work includes an independently authorized 500–1,000-pair evaluation, more varied calibration inputs, error analysis across capture conditions, repeated hardware trials and operator profiling.
+Further work includes independent evaluation across more identities and capture conditions, more varied calibration inputs, error analysis across capture conditions, repeated hardware trials and operator profiling.
 
 ## Portfolio summary
 
-Built a React and FastAPI facial verification prototype with PostgreSQL experiment tracking, Excel reporting and Power BI import datasets. Exported FaceNet to ONNX and measured a 74% file-size reduction with a 9% increase in mean CPU latency in a synthetic pilot.
+Built a React and FastAPI facial verification prototype with PostgreSQL experiment tracking, Excel reporting and Power BI import datasets. Benchmarked FP32 and mixed INT8 on 1,000 labeled synthetic pairs, quantifying a 74% storage reduction, a 79% latency increase and the change in false accepts and false rejects.
