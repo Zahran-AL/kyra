@@ -1,0 +1,13 @@
+.venv/
+.env
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+models/
+data/
+node_modules/
+dist/
+*.xlsx
+results/private/
+*.log
+.tmp/
