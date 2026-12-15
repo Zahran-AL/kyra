@@ -53,7 +53,8 @@ def tables():
             ]
         )
     )
-    metrics["experiment_id"] = report["config"].get("experiment_id")
+    for field in ("experiment_id", "test_genuine", "test_impostor", "rejected_views"):
+        metrics[field] = report["config"].get(field)
     return {
         "Verifications": df,
         "ModelSummary": summary,
@@ -65,14 +66,36 @@ def tables():
 def workbook(frames):
     buffer = BytesIO()
     with pd.ExcelWriter(buffer, engine="openpyxl") as writer:
+        writer.book.calculation.calcMode = "autoNoTable"
+        writer.book.calculation.iterate = True
+        writer.book.calculation.iterateCount = 100
+        writer.book.calculation.iterateDelta = 0.001
         for name, df in frames.items():
-            df.to_excel(writer, sheet_name=name, index=False, freeze_panes=(1, 0))
+            panes = (1, 1) if name == "Evaluation" else (1, 0)
+            df.to_excel(writer, sheet_name=name, index=False, freeze_panes=panes)
             sheet = writer.sheets[name]
             sheet.auto_filter.ref = sheet.dimensions
+            if name == "Evaluation":
+                writer.book.active = sheet
             for col in sheet.columns:
                 sheet.column_dimensions[col[0].column_letter].width = min(
                     42, max(len(str(c.value)) for c in col) + 4
                 )
+                if name == "Evaluation":
+                    key = col[0].value.removeprefix("fixed_")
+                    fmt = {
+                        "threshold": "0.000000",
+                        "roc_auc": "0.0000",
+                        "size_mb": "0.00",
+                        "mean_ms": "0.00",
+                        "median_ms": "0.00",
+                        "p95_ms": "0.00",
+                    }.get(key, "#,##0")
+                    if key in {"accuracy", "far", "frr", "eer"}:
+                        fmt = "0.0%"
+                    for cell in col[1:]:
+                        if cell.data_type == "n":
+                            cell.number_format = fmt
     return buffer.getvalue()
 
 

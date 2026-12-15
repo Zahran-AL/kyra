@@ -1,6 +1,10 @@
 # Power BI Desktop handoff
 
-Run `python -m analytics.export_excel` after migrations and the benchmark with --persist. Choose Get data → Excel workbook → results/verification_analytics.xlsx. Select all four sheets, promote headers if needed and choose Transform Data. Alternatively import the matching UTF-8 CSV files in results/private using comma delimiters and English (United States) decimal parsing. Refresh after regenerating. Keep the workbook and any PBIX local.
+For the 1,000-pair benchmark alone, import [Evaluation.csv](Evaluation.csv) with Get data → Text/CSV. The two rows describe FP32 and mixed INT8 on the **same** 500 genuine and 500 impostor pairs. Use Max of pairs for the test-set size. Summing across models would double-count the pairs. DigiFace-1M is synthetic and restricted to non-commercial research.
+
+For local history as well, run `python -m analytics.export_excel` after migrations. Choose Get data → Excel workbook → results/verification_analytics.xlsx. Select all four sheets, promote headers if needed and choose Transform Data. Alternatively import the matching UTF-8 CSV files in results/private using comma delimiters and English (United States) decimal parsing. Refresh after regenerating. Keep the workbook and any PBIX local.
+
+Run `python -m analytics.verify_exports` from the project root to compare the saved benchmark exports with the README, source metrics, class counts and latency samples. The published CSV is a snapshot. Review the aggregate fields before replacing it from results/private/Evaluation.csv. Never copy verification history into this directory.
 
 ## Data dictionary
 
@@ -16,6 +20,8 @@ Run `python -m analytics.export_excel` after migrations and the benchmark with -
 | Evaluation | mean_ms, median_ms, p95_ms | Single-image warm inference. |
 | Evaluation | threshold, accuracy, far, frr, roc_auc, eer | Validation cutoff and test fractions. FAR counts accepted impostors among impostors. FRR counts rejected genuine pairs among genuine pairs. |
 | Evaluation | fixed_threshold, fixed_accuracy, fixed_far, fixed_frr | Same test pairs using FP32 validation cutoff for every model. |
+| Evaluation | test_genuine, test_impostor, rejected_views (whole) | Denominators for FRR and FAR respectively. The 21 excluded views span preprocessing across all three splits and are separate from pair errors. |
+| Evaluation | false_accepts, false_rejects, fixed_false_accepts, fixed_false_rejects (whole) | Error counts at each model’s own cutoff and at the common FP32 cutoff. |
 
 Keep tables independent. Disable automatic relationships to avoid many-to-many joins. Use the indicated page-local slicers. Format rates as percentages, ROC-AUC as decimal and times in ms. Avoid summing percentages across variants.
 
