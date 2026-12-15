@@ -1,6 +1,12 @@
 import { createRoot } from "react-dom/client";
 import { lazy, Suspense, useEffect, useState } from "react";
-import { BrowserRouter, NavLink, Routes, Route } from "react-router-dom";
+import {
+  BrowserRouter,
+  useSearchParams,
+  NavLink,
+  Routes,
+  Route,
+} from "react-router-dom";
 import {
   ScanFace,
   ChartNoAxesCombined,
@@ -18,6 +24,7 @@ import {
 } from "lucide-react";
 import { base, names, request, useData, type RecordRow } from "./api";
 import "./style.css";
+import "./designs.css";
 const Benchmark = lazy(() => import("./Benchmark"));
 function Upload({
   title,
@@ -330,6 +337,62 @@ function Logs() {
 }
 function App() {
   const { data, error } = useData("/health");
+  const [params] = useSearchParams();
+  const design = params.get("design");
+  const preview =
+    design === "cassette" || design === "flat" || design === "craft";
+  const search = preview ? "?design=" + design : "";
+  const status = error ? "API offline" : data ? "API online" : "Connecting…";
+  const nav = (
+    <nav aria-label="Main">
+      <NavLink end to={"/" + search}>
+        <ScanLine />
+        Verification
+      </NavLink>
+      <NavLink to={"/benchmark" + search}>
+        <ChartNoAxesCombined />
+        Benchmark
+      </NavLink>
+      <NavLink to={"/history" + search}>
+        <History />
+        History
+      </NavLink>
+    </nav>
+  );
+  const content = (
+    <main>
+      <Suspense fallback="Loading…">
+        <Routes>
+          <Route path="/" element={<Verify />} />
+          <Route path="/benchmark" element={<Benchmark />} />
+          <Route path="/history" element={<Logs />} />
+        </Routes>
+      </Suspense>
+    </main>
+  );
+  if (preview)
+    return (
+      <div className={"preview " + design}>
+        <header>
+          <div className="mast">
+            <div className="wordmark">Kyra</div>
+            {nav}
+            <div className="services">
+              <div
+                role="status"
+                className={error ? "offline" : data ? "online" : ""}
+              >
+                {status}
+              </div>
+              <a href={base + "/docs"}>
+                API docs <ExternalLink size={14} />
+              </a>
+            </div>
+          </div>
+        </header>
+        {content}
+      </div>
+    );
   return (
     <div className="layout">
       <aside>
@@ -337,20 +400,7 @@ function App() {
           <ShieldCheck size={32} />
           Kyra
         </div>
-        <nav>
-          <NavLink end to="/">
-            <ScanLine />
-            Verification
-          </NavLink>
-          <NavLink to="/benchmark">
-            <ChartNoAxesCombined />
-            Benchmark
-          </NavLink>
-          <NavLink to="/history">
-            <History />
-            History
-          </NavLink>
-        </nav>
+        {nav}
         <a className="docs" href={base + "/docs"}>
           API documentation <ExternalLink size={15} />
         </a>
@@ -359,18 +409,11 @@ function App() {
         <header>
           Research workspace{" "}
           <span>
-            {error ? "API offline" : data ? "●  API online" : "Connecting…"}
+            {data ? "●  " : ""}
+            {status}
           </span>
         </header>
-        <main>
-          <Suspense fallback="Loading…">
-            <Routes>
-              <Route path="/" element={<Verify />} />
-              <Route path="/benchmark" element={<Benchmark />} />
-              <Route path="/history" element={<Logs />} />
-            </Routes>
-          </Suspense>
-        </main>
+        {content}
       </div>
     </div>
   );

@@ -19,3 +19,11 @@
 | DONE | Test the complete stack on a separate database | tests/test_compose.py, frontend/smoke.mjs, docs/*.png, README.md | Fresh kyra-check volume migrated to 001. With KYRA_URL and SYNTHETIC_SHEET set, python -m pytest -q passed all 19 tests. node smoke.mjs passed in Chrome through port 18080. | Verified all three encoders, 413/422 responses, Swagger, persisted history, pagination, benchmark charts, mobile widths and Excel download. The Starlette TestClient warning remains. |
 | DONE | Check persistence and isolation | Named PostgreSQL volumes and read-only mounts | docker compose -p kyra-check up -d --force-recreate --wait retained all 13 test IDs. The original kyra_pgdata volume still contains 50 records. | Removed test containers with down while retaining the test volume. No private inputs, credentials or local model files packaged in either application image. |
 | TODO | Optional P1 interface prototype | — | Outside the critical path | Figma deferred. |
+
+## Frontend design review
+
+| Status | Work | Evidence and next step |
+|---|---|---|
+| DONE | Build three opt-in React previews across Verification, Benchmark and History | frontend/src/main.tsx, designs.css, Benchmark.tsx, package manifests, docs/designs/ and README.md. Each preview uses a text wordmark and one navigation header. The original layout remains available. |
+| DONE | Verify responsive layouts and API workflows | Docker production build (tsc and Vite), Prettier and frontend/smoke.mjs passed for the review build. Chrome ran FP32 verification, history filtering, pagination, Excel download and benchmark checks for each KYRA_DESIGN on kyra-check. Checked all nine combinations at seven widths from 320 to 1280 px and original route navigation. Main history stayed at 50 rows. |
+| TODO | Choose the final design | Review the three examples in the README. Apply the selected design as default, retire unused variants, refresh screenshots and repeat browser checks. Push only after approval. |

@@ -92,7 +92,7 @@ export default function Benchmark() {
                       isAnimationActive={false}
                       dataKey={key}
                       name={title}
-                      fill="#097966"
+                      fill="var(--chart, #097966)"
                       maxBarSize={62}
                     />
                   </BarChart>
@@ -126,7 +126,9 @@ export default function Benchmark() {
                     key={r.model}
                     name={r.label}
                     data={[r]}
-                    fill={i ? "#6571da" : "#097966"}
+                    fill={
+                      i ? "var(--series, #6571da)" : "var(--chart, #097966)"
+                    }
                   />
                 ))}
               </ScatterChart>

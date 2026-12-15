@@ -18,14 +18,24 @@ try {
   });
   page.on("pageerror", (e) => console.error(e.message));
   const origin = process.env.KYRA_URL || "http://localhost:5173";
-  await page.goto(origin);
+  const design = process.env.KYRA_DESIGN;
+  if (design) assert.ok(["flat", "cassette", "craft"].includes(design));
+  const search = design ? "?design=" + design : "";
+  await page.goto(origin + search);
+  const capture = async (name) => {
+    await page.evaluate(() => document.fonts.ready);
+    const path = design
+      ? "../docs/designs/" + design + "-" + name + ".png"
+      : "../docs/" + name + ".png";
+    await page.screenshot({ path, fullPage: true });
+  };
   assert.match(await page.title(), /Kyra/);
   await page.getByText(/API online/).waitFor();
   await page
     .locator('select option[value]:not([value=""])')
     .first()
     .waitFor({ state: "attached" });
-  await page.screenshot({ path: "../docs/workspace.png", fullPage: true });
+  await capture("workspace");
   for (const [i, label] of ["Reference photo", "Comparison photo"].entries()) {
     await page.getByLabel(label).setInputFiles({
       name: "synthetic.png",
@@ -72,11 +82,12 @@ try {
   await page.locator(".recharts-surface").first().waitFor();
   await page.locator(".recharts-bar-rectangle path").nth(3).waitFor();
   await page.locator(".recharts-scatter-symbol path").nth(1).waitFor();
-  await page.screenshot({ path: "../docs/benchmark.png", fullPage: true });
+  await capture("benchmark");
   await page.setViewportSize({ width: 375, height: 812 });
   for (const label of ["Benchmark", "History", "Verification"]) {
     await page.getByRole("link", { name: label, exact: true }).click();
     await page.waitForTimeout(500);
+    assert.equal(new URL(page.url()).search, search);
     assert.ok(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
