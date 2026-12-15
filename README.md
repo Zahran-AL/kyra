@@ -6,23 +6,11 @@ A local facial verification research workspace for comparing the storage, latenc
 
 Use only authorized or synthetic portraits. A similarity score cannot establish legal identity. This prototype has no liveness checks, authentication or production hardening.
 
-## Frontend design review
+## Using Kyra
 
-The three previews replace the shield and workspace banner with a Kyra wordmark. The same header carries navigation, API health and the documentation link across all three pages. On phones the navigation moves below the wordmark.
+All three pages share the Flat Design header. The blue underline marks the current page. API status and the documentation link stay visible when navigation moves to a second row on phones.
 
-![Kyra headers from top to bottom in Cassette, Flat and Craft](docs/designs/headers.png)
-
-| Direction | Verification | Benchmark | History |
-|---|---|---|---|
-| Cassette Futurism · tactile keys and a status display | [Open](http://127.0.0.1:8080/?design=cassette) · [Screenshot](docs/designs/cassette-workspace.png) | [Open](http://127.0.0.1:8080/benchmark?design=cassette) · [Screenshot](docs/designs/cassette-benchmark.png) | [Open](http://127.0.0.1:8080/history?design=cassette) |
-| Flat Design · blue type and an active underline | [Open](http://127.0.0.1:8080/?design=flat) · [Screenshot](docs/designs/flat-workspace.png) | [Open](http://127.0.0.1:8080/benchmark?design=flat) · [Screenshot](docs/designs/flat-benchmark.png) | [Open](http://127.0.0.1:8080/history?design=flat) |
-| Criatividade Artesanal e Pessoal · handwriting and marker strokes | [Open](http://127.0.0.1:8080/?design=craft) · [Screenshot](docs/designs/craft-workspace.png) | [Open](http://127.0.0.1:8080/benchmark?design=craft) · [Screenshot](docs/designs/craft-benchmark.png) | [Open](http://127.0.0.1:8080/history?design=craft) |
-
-Start Compose as described below to use the links. Adjust port 8080 if you changed it. Navigation preserves the design query. Remove it to return to the original layout. The previews use the same API and database, so submitting a comparison creates a real history entry. Fonts are bundled locally.
-
-**Review plan.** Compare how quickly you can find the active page and read API status. Try the two uploads on mobile, compare FP32 and INT8 figures, then filter the history table. After choosing a direction, promote that header and page styling to the default, remove unused preview assets and rerun the browser checks.
-
-For a repeatable browser check, set `KYRA_DESIGN` to `cassette`, `flat` or `craft` when running `node smoke.mjs` from `frontend` with the test stack and synthetic sheet. This saves the empty verification page and benchmark charts under `docs/designs/`. History remains a live preview to keep individual records out of the screenshots.
+After starting Docker Compose, open [Verification](http://127.0.0.1:8080/) to compare two authorized photos, [Benchmark](http://127.0.0.1:8080/benchmark) to explore the 1,000-pair results, or [History](http://127.0.0.1:8080/history) to filter records and export the full workbook. Adjust port 8080 if you changed it.
 
 ## System
 

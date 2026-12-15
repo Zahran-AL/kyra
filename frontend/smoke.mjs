@@ -18,15 +18,11 @@ try {
   });
   page.on("pageerror", (e) => console.error(e.message));
   const origin = process.env.KYRA_URL || "http://localhost:5173";
-  const design = process.env.KYRA_DESIGN;
-  if (design) assert.ok(["flat", "cassette", "craft"].includes(design));
-  const search = design ? "?design=" + design : "";
-  await page.goto(origin + search);
+  await page.goto(origin);
+  assert.equal(await page.locator("header .wordmark").innerText(), "Kyra");
   const capture = async (name) => {
     await page.evaluate(() => document.fonts.ready);
-    const path = design
-      ? "../docs/designs/" + design + "-" + name + ".png"
-      : "../docs/" + name + ".png";
+    const path = "../docs/" + name + ".png";
     await page.screenshot({ path, fullPage: true });
   };
   assert.match(await page.title(), /Kyra/);
@@ -87,7 +83,11 @@ try {
   for (const label of ["Benchmark", "History", "Verification"]) {
     await page.getByRole("link", { name: label, exact: true }).click();
     await page.waitForTimeout(500);
-    assert.equal(new URL(page.url()).search, search);
+    assert.equal(new URL(page.url()).search, "");
+    assert.equal(
+      await page.locator('header nav [aria-current="page"]').innerText(),
+      label,
+    );
     assert.ok(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
