@@ -1,4 +1,4 @@
-# Kyra
+# Kyra: AI-Powered e-KYC Verification & Analytics System
 
 A local facial verification research workspace for comparing the storage, latency and verification errors of FaceNet encoders. On 1,000 labeled DigiFace-1M pairs, mixed INT8 reduced the ONNX file size by **74.0%** and increased mean latency by **79.4%** on a Ryzen 7 5700U. Both models achieved **89.8% accuracy** at independently selected thresholds.
 
